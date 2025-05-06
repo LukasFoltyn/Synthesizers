@@ -1,30 +1,19 @@
-FROM pytorch/pytorch:2.4.0-cuda12.4-cudnn9-devel
+FROM pytorch/pytorch:2.4.0-cuda12.4-cudnn9-runtime
 
-USER root
+COPY checkpoints/ /F5-TTS/checkpoints/
+COPY src/ /F5-TTS/src/
+COPY requirements.txt /F5-TTS/
+COPY infer.py /F5-TTS/
 
-ARG DEBIAN_FRONTEND=noninteractive
+WORKDIR /F5-TTS
 
-LABEL github_repo="https://github.com/SWivid/F5-TTS"
+RUN pip install gdown \ 
+    && gdown -O checkpoints/vocos-mel-24khz/pytorch_model.bin 18w_qGRvv9R9ph-DE22ZRMrCPrmZTbQ21 \
+    && gdown -O checkpoints/en/model.safetensors 1sxIt_SE22ikgpd0BLF6Cmxsiumb8BNPQ \
+    && gdown -O checkpoints/cz/model.safetensors 18Z3YZ19dhsrkb7pppiyAFIG79mGJkd5l
 
-RUN set -x \
-    && apt-get update \
-    && apt-get -y install wget curl man git less openssl libssl-dev unzip unar build-essential aria2 tmux vim \
-    && apt-get install -y openssh-server sox libsox-fmt-all libsox-fmt-mp3 libsndfile1-dev ffmpeg \
-    && apt-get install -y librdmacm1 libibumad3 librdmacm-dev libibverbs1 libibverbs-dev ibverbs-utils ibverbs-providers \
-    && rm -rf /var/lib/apt/lists/* \
-    && apt-get clean
-    
-WORKDIR /workspace
+RUN pip install -r requirements.txt
 
-RUN git clone https://github.com/SWivid/F5-TTS.git \
-    && cd F5-TTS \
-    && git submodule update --init --recursive \
-    && pip install -e . --no-cache-dir
+ENV PYTHONPATH="/F5-TTS/src/:${PYTHONPATH}"
 
-ENV SHELL=/bin/bash
-
-VOLUME /root/.cache/huggingface/hub/
-
-EXPOSE 7860
-
-WORKDIR /workspace/F5-TTS
+CMD ["/bin/bash"]

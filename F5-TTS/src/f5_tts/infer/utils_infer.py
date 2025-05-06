@@ -12,11 +12,6 @@ import re
 import tempfile
 from importlib.resources import files
 
-import matplotlib
-
-matplotlib.use("Agg")
-
-import matplotlib.pylab as plt
 import numpy as np
 import torch
 import torchaudio
@@ -580,11 +575,3 @@ def remove_silence_for_generated_wav(filename):
 
 
 # save spectrogram
-
-
-def save_spectrogram(spectrogram, path):
-    plt.figure(figsize=(12, 4))
-    plt.imshow(spectrogram, origin="lower", aspect="auto")
-    plt.colorbar()
-    plt.savefig(path)
-    plt.close()

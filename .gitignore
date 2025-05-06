@@ -1,0 +1,5 @@
+.DS_Store
+*.safetensors
+*.pth
+*.pt
+**/__pycache__/
