@@ -1,6 +1,9 @@
 import argparse
 import subprocess
 
+from datetime import datetime
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
+
 if __name__ == "__main__":
   parser = argparse.ArgumentParser(
     formatter_class=argparse.RawTextHelpFormatter,
@@ -67,14 +70,22 @@ if __name__ == "__main__":
 
   args = parser.parse_args()
 
-  subprocess.run([
-    "docker", "run", "--rm", 
-    "-v", f"{args.output_dir}:/workspace/out",
-    "-v", f"{args.input_dir}:/workspace/in", 
-    "-v", f"{args.reference_file}:/workspace/reference_utterances.txt", 
-    "-v", f"{args.synthesis_file}:/workspace/synthesis_transcripts.txt", 
-    "--gpus", "all", 
-    args.model,
-    "python", "infer.py",
-    "--language", args.language,
-  ])
+  timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+  stdout_log = f'stdout_{timestamp}.log'
+  stderr_log = f'stderr_{timestamp}.log'
+
+  with open(stdout_log, 'w') as stdout_f, open(stderr_log, 'w') as stderr_f:
+    try: 
+      subprocess.run([
+        "docker", "run", "--rm", 
+        "-v", f"{args.output_dir}:{OUT_DIR}",
+        "-v", f"{args.input_dir}:{IN_DIR}", 
+        "-v", f"{args.reference_file}:{REF_FILE}", 
+        "-v", f"{args.synthesis_file}:{SYNTHESIS_FILE}", 
+        "--gpus", "all", 
+        args.model,
+        "python", "infer.py",
+        "--language", args.language,
+      ], stderr=stderr_f, stdout=stdout_f, check=True)
+    except subprocess.CalledProcessError as _:
+      print(f"Error during synthesis. For more details check {stderr_log} or {stderr_log}.")  

@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 from TTS.tts.configs.xtts_config import XttsConfig
 from TTS.tts.models.xtts import Xtts
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
 
 def load_model(language):
   print("Loading model...")
@@ -44,11 +45,7 @@ if __name__ == "__main__":
   
   args = parser.parse_args()
 
-  OUT_DIR = "./workspace/out"
-  IN_DIR = "./workspace/in"
-  REF_FILE = "./workspace/reference_utterances.txt"
-  SYNTHESIS_FILE = "./workspace/synthesis_transcripts.txt"
-  LANGUAGE = "cs" if args.language == "cz" else "en"
+  language = "cs" if args.language == "cz" else "en"
 
   # parse the the reference file
   df = pd.read_csv(REF_FILE, skiprows=1, sep=r"\s\|\s", names=['speaker_id', 'ref_files'])
@@ -70,14 +67,14 @@ if __name__ == "__main__":
   for speaker_id, sentences in synth.items():
     for utterance_id, text in sentences:
       
-      speaker_refs = references[speaker_id]
+      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
 
       gpt_cond_latent, speaker_embedding = model.get_conditioning_latents(
         audio_path=speaker_refs, gpt_cond_len=model.config.gpt_cond_len, max_ref_length=model.config.max_ref_len, sound_norm_refs=model.config.sound_norm_refs)
     
       out = model.inference(
             text=text,
-            language=LANGUAGE,
+            language=language,
             gpt_cond_latent=gpt_cond_latent,
             speaker_embedding=speaker_embedding,
             temperature=model.config.temperature,

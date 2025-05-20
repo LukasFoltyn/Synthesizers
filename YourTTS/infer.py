@@ -5,6 +5,7 @@ import torch
 
 from collections import defaultdict
 from TTS.utils.synthesizer import Synthesizer
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
 
 if __name__ == "__main__":
   parser = argparse.ArgumentParser (
@@ -20,16 +21,10 @@ if __name__ == "__main__":
   
   args = parser.parse_args()
 
-  OUT_DIR = "./workspace/out"
-  IN_DIR = "./workspace/in"
-  REF_FILE = "./workspace/reference_utterances.txt"
-  SYNTHESIS_FILE = "./workspace/synthesis_transcripts.txt"
-  LANGUAGE = args.language
-  
   # load model
   synthesizer = Synthesizer(
-    tts_checkpoint=f"./checkpoints/model_{LANGUAGE}.pth",
-    tts_config_path=f"./configs/config_{LANGUAGE}.json",
+    tts_checkpoint=f"./checkpoints/model_{args.language}.pth",
+    tts_config_path=f"./configs/config_{args.language}.json",
     use_cuda=torch.cuda.is_available(),
   )
 
@@ -50,11 +45,11 @@ if __name__ == "__main__":
   for speaker_id, sentences in synth.items():
     for utterance_id, text in sentences:
       
-      speaker_refs = references[speaker_id]
+      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
       
       wav = synthesizer.tts(
         text=text,
-        language_name=LANGUAGE,
+        language_name=args.language,
         speaker_wavs=speaker_refs,
       ) 
   

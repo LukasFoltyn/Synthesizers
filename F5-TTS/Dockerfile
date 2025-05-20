@@ -4,6 +4,7 @@ COPY checkpoints/ /F5-TTS/checkpoints/
 COPY src/ /F5-TTS/src/
 COPY requirements.txt /F5-TTS/
 COPY infer.py /F5-TTS/
+COPY ../settings.py /F5-TTS/
 
 WORKDIR /F5-TTS
 

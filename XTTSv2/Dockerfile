@@ -8,6 +8,7 @@ COPY configs/ /XTTSv2/configs/
 COPY TTS/ /XTTSv2/TTS/
 COPY requirements.txt /XTTSv2/
 COPY infer.py /XTTSv2/
+COPY ../settings.py /XTTSv2/
 
 WORKDIR /XTTSv2
 

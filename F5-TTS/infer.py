@@ -1,10 +1,11 @@
 import argparse
 import os
-
+import pandas as pd
 import soundfile as sf
 
 from hydra.utils import get_class
 from omegaconf import OmegaConf
+from collections import defaultdict
 
 from f5_tts.infer.utils_infer import (
   mel_spec_type,
@@ -20,51 +21,9 @@ from f5_tts.infer.utils_infer import (
   load_model,
   load_vocoder,
   preprocess_ref_audio_text,
-  remove_silence_for_generated_wav,
 )
 
-def infer(args):
-
-  output_dir = args["output_dir"]
-
-  os.makedirs(output_dir, exist_ok=True)
-
-  ref_audio, ref_text = preprocess_ref_audio_text(args["ref_audio"], args["ref_text"])
-
-  with open(args["sentences_file"], "r") as sentence_f:
-    if args["language"] == "cz":
-      sentences = [line.strip().lower().replace("ů", "ú") for line in sentence_f]
-    else:
-      sentences = sentence_f.readlines()
-  
-  for i, gen_text in enumerate(sentences):
-    print(f"Generating {i+1}/{len(sentences)}...")
-
-    ref_audio_ = ref_audio
-    ref_text_ = ref_text
-    gen_text_ = gen_text.strip()
-
-    final_wave, final_sr, _ = infer_process(
-      ref_audio_,
-      ref_text_,
-      gen_text_,
-      ema_model,
-      vocoder,
-      mel_spec_type=mel_spec_type,
-      target_rms=target_rms,
-      cross_fade_duration=cross_fade_duration,
-      nfe_step=nfe_step,
-      cfg_strength=cfg_strength,
-      sway_sampling_coef=sway_sampling_coef,
-      speed=speed,
-      fix_duration=fix_duration,
-      device=device,
-    )
-    
-    with open(os.path.join(output_dir, f"sample_{i}.wav"), "wb") as f:
-      sf.write(f.name, final_wave, final_sr)
-      if args["remove_silence"]:
-        remove_silence_for_generated_wav(f.name)
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
 
 if __name__ == "__main__":
   parser = argparse.ArgumentParser(
@@ -76,30 +35,6 @@ if __name__ == "__main__":
     choices=["en", "cz"],
     required=True,
     help="Target language for synthesis.",
-  )
-  parser.add_argument(
-    "--ref_audio",
-    type=str,
-    required=True,
-    help="The reference audio file.",
-  )
-  parser.add_argument(
-    "--ref_text",
-    type=str,
-    required=True,
-    help="The transcriptfor the reference audio.",
-  )
-  parser.add_argument(
-    "--sentences_file",
-    type=str,
-    required=True,
-    help="Path to the file containing sentences to generate.",
-  )
-  parser.add_argument(
-    "--output_dir",
-    type=str,
-    required=True,
-    help="The path to output folder.",
   )
 
   args = parser.parse_args()
@@ -131,4 +66,51 @@ if __name__ == "__main__":
     device=device
   )
 
-  infer(vars(args))
+  # parse the the reference file
+  df = pd.read_csv(REF_FILE, skiprows=1, sep=r"\s\|\s", names=['speaker_id', 'ref_files'])
+  df['ref_files'] = df['ref_files'].str.split()
+  
+  references = df.set_index('speaker_id')['ref_files'].to_dict()
+
+  # parse the synthesis file
+  df = pd.read_csv(SYNTHESIS_FILE, skiprows=1, sep=r"\s\|\s", names=['utterance_id', 'speaker_id', 'text'])
+  
+  synth = defaultdict(list)
+  for _, row in df.iterrows():
+    synth[row['speaker_id']].append((row['utterance_id'], row['text']))
+  
+  # generate the utterances
+  for speaker_id, sentences in synth.items():
+    for utterance_id, text in sentences:
+      
+      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
+
+      # the czech model was trained this way
+      # only lowercase and no "ů" letter just "ú" instead
+      if args.language == "cz":
+        gen_text = text.lower().replace("ů", "ú")
+        ref_text = ref_text.lower().replace("ů", "ú")
+
+      # TODO!!
+      ref_audio, ref_text = preprocess_ref_audio_text("ref_audio", "ref_text") 
+
+      wav, sr, _ = infer_process(
+        ref_audio,
+        ref_text,
+        gen_text,
+        ema_model,
+        vocoder,
+        mel_spec_type=mel_spec_type,
+        target_rms=target_rms,
+        cross_fade_duration=cross_fade_duration,
+        nfe_step=nfe_step,
+        cfg_strength=cfg_strength,
+        sway_sampling_coef=sway_sampling_coef,
+        speed=speed,
+        fix_duration=fix_duration,
+        device=device,
+      )
+
+      outpath = os.path.join(OUT_DIR, f"{utterance_id}.wav")
+
+      sf.write(outpath, wav, sr)
