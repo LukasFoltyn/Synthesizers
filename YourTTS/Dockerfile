@@ -4,11 +4,8 @@ RUN apt-get update \
     && apt-get install -y zip \ 
     && rm -rf /var/lib/apt/lists/*
 
-COPY configs/ /YourTTS/configs/
-COPY TTS/ /YourTTS/TTS/
-COPY requirements.txt /YourTTS/
-COPY infer.py /YourTTS/
-COPY ../settings.py /YourTTS/
+COPY YourTTS/ /YourTTS/
+COPY settings.py /YourTTS/
 
 WORKDIR /YourTTS
 

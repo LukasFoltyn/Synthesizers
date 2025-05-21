@@ -4,11 +4,8 @@ RUN apt-get update \
     && apt-get install -y zip \ 
     && rm -rf /var/lib/apt/lists/*
 
-COPY configs/ /XTTSv2/configs/
-COPY TTS/ /XTTSv2/TTS/
-COPY requirements.txt /XTTSv2/
-COPY infer.py /XTTSv2/
-COPY ../settings.py /XTTSv2/
+COPY XTTSv2/ /XTTSv2/
+COPY settings.py /XTTSv2/
 
 WORKDIR /XTTSv2
 

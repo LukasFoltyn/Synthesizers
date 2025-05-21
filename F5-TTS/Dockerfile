@@ -1,10 +1,7 @@
 FROM pytorch/pytorch:2.4.0-cuda12.4-cudnn9-runtime
 
-COPY checkpoints/ /F5-TTS/checkpoints/
-COPY src/ /F5-TTS/src/
-COPY requirements.txt /F5-TTS/
-COPY infer.py /F5-TTS/
-COPY ../settings.py /F5-TTS/
+COPY F5-TTS/ /F5-TTS/
+COPY settings.py /F5-TTS/
 
 WORKDIR /F5-TTS
 
