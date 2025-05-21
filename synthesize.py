@@ -70,7 +70,7 @@ if __name__ == "__main__":
 
   args = parser.parse_args()
 
-  timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+  timestamp = datetime.now().strftime('%Y-%m-%d_%H:%M:%S')
   stdout_log = f'stdout_{timestamp}.log'
   stderr_log = f'stderr_{timestamp}.log'
 
