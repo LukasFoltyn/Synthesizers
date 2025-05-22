@@ -25,5 +25,5 @@ python synthesize.py \
 --input_dir /absolute/path/to/ref/audios/folder \
 --output_dir /absolute/path/to/output/folder \
 --reference_utterances /absolute/path/to/ref/file \
---synthesis_transcripts /absolute/path/to/synthesis/file \
+--synthesis_transcripts /absolute/path/to/synthesis/file
 ```

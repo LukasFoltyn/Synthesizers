@@ -87,4 +87,4 @@ if __name__ == "__main__":
       wav = torch.tensor(out["wav"]).unsqueeze(0)
       outpath = os.path.join(OUT_DIR, f"{utterance_id}.wav")
 
-      torchaudio.save(outpath, wav, model.config.output_sample_rate)
+      torchaudio.save(outpath, wav, model.config.audio.output_sample_rate)
