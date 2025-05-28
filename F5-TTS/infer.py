@@ -82,14 +82,14 @@ if __name__ == "__main__":
   # generate the utterances
   with open(os.path.join(OUT_DIR, METADATA_FILE), "w") as metadata:
     for speaker_id, sentences in synth.items():
-      for utterance_id, text in sentences:
+      for utterance_id, gen_text in sentences:
 
         speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
 
         # the czech model was trained this way
         # only lowercase and no "ů" letter just "ú" instead
         if args.language == "cz":
-          gen_text = text.lower().replace("ů", "ú")
+          gen_text = gen_text.lower().replace("ů", "ú")
           # ref_text = ref_text.lower().replace("ů", "ú")
 
         # use only the first reference utterance

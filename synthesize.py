@@ -91,7 +91,7 @@ if __name__ == "__main__":
         "-v", f"{args.input_dir}:{IN_DIR}", 
         "-v", f"{args.reference_utterances}:{REF_FILE}", 
         "-v", f"{args.synthesis_transcripts}:{SYNTHESIS_FILE}"
-        ] + ["--gpus", "all"] if args.use_cuda else [] + [ 
+        ] + (["--gpus", "all"] if args.use_cuda else []) + [ 
         args.model,
         "python", "infer.py",
         "--language", args.language,
