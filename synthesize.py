@@ -1,5 +1,6 @@
 import argparse
 import subprocess
+import time
 
 from datetime import datetime
 from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
@@ -74,6 +75,9 @@ if __name__ == "__main__":
   stdout_log = f'stdout_{timestamp}.log'
   stderr_log = f'stderr_{timestamp}.log'
 
+  time_start = time.time()
+  print("Starting synthesis...")
+
   with open(stdout_log, 'w') as stdout_f, open(stderr_log, 'w') as stderr_f:
     try: 
       subprocess.run([
@@ -89,3 +93,8 @@ if __name__ == "__main__":
       ], stderr=stderr_f, stdout=stdout_f, check=True)
     except subprocess.CalledProcessError as _:
       print(f"Error during synthesis. For more details check {stderr_log} or {stdout_log}.")  
+
+  time_end = time.time()
+  hours_duration = time_end - time_start / 3600
+
+  print(f"Synthesis completed in {hours_duration:.2f} hours.")

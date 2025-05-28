@@ -42,17 +42,22 @@ if __name__ == "__main__":
     synth[row['speaker_id']].append((row['utterance_id'], row['text']))
   
   # generate the utterances
-  for speaker_id, sentences in synth.items():
-    for utterance_id, text in sentences:
-      
-      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
-      
-      wav = synthesizer.tts(
-        text=text,
-        language_name=args.language,
-        speaker_wavs=speaker_refs,
-      ) 
-  
-      outpath = os.path.join(OUT_DIR, f"{utterance_id}.wav")
-      
-      synthesizer.save_wav(wav, outpath)
+  with open(os.path.join(OUT_DIR,"metadata.txt"), "w") as metadata:
+    for speaker_id, sentences in synth.items():
+      for utterance_id, text in sentences:
+
+        speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
+
+        wav = synthesizer.tts(
+          text=text,
+          language_name=args.language,
+          speaker_wavs=speaker_refs,
+        ) 
+
+        filename = f"{utterance_id}.wav"
+        outpath = os.path.join(OUT_DIR, filename)
+
+        # LINE_TEMPLATE = {0:SPK_ID}|{1:FILE_NAME}|{2:FILE_PATH}|{3:DURATION}|{4:TOOL}|{5:LANG}|{6:GENDER}|{7:TYPE}|{8:ORIGIN}|{9:AUGMENTATION}
+        metadata.write(f"{speaker_id}|{filename}|{outpath}|{len(wav)/synthesizer.output_sample_rate:.2f}|yourtts|{args.language}|unknown|spoof|naboso|none\n")
+
+        synthesizer.save_wav(wav, outpath)

@@ -80,37 +80,43 @@ if __name__ == "__main__":
     synth[row['speaker_id']].append((row['utterance_id'], row['text']))
   
   # generate the utterances
-  for speaker_id, sentences in synth.items():
-    for utterance_id, text in sentences:
-      
-      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
+  with open(os.path.join(OUT_DIR,"metadata.txt"), "w") as metadata:
+    for speaker_id, sentences in synth.items():
+      for utterance_id, text in sentences:
 
-      # the czech model was trained this way
-      # only lowercase and no "ů" letter just "ú" instead
-      if args.language == "cz":
-        gen_text = text.lower().replace("ů", "ú")
-        ref_text = ref_text.lower().replace("ů", "ú")
+        speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
 
-      # TODO!!
-      ref_audio, ref_text = preprocess_ref_audio_text("ref_audio", "ref_text") 
+        # the czech model was trained this way
+        # only lowercase and no "ů" letter just "ú" instead
+        if args.language == "cz":
+          gen_text = text.lower().replace("ů", "ú")
+          # ref_text = ref_text.lower().replace("ů", "ú")
 
-      wav, sr, _ = infer_process(
-        ref_audio,
-        ref_text,
-        gen_text,
-        ema_model,
-        vocoder,
-        mel_spec_type=mel_spec_type,
-        target_rms=target_rms,
-        cross_fade_duration=cross_fade_duration,
-        nfe_step=nfe_step,
-        cfg_strength=cfg_strength,
-        sway_sampling_coef=sway_sampling_coef,
-        speed=speed,
-        fix_duration=fix_duration,
-        device=device,
-      )
+        # use only the first reference utterance
+        # the ref text leave empty for now !TODO!
+        ref_audio, ref_text = preprocess_ref_audio_text(speaker_refs[0], "") 
 
-      outpath = os.path.join(OUT_DIR, f"{utterance_id}.wav")
+        wav, sr, _ = infer_process(
+          ref_audio,
+          ref_text,
+          gen_text,
+          ema_model,
+          vocoder,
+          mel_spec_type=mel_spec_type,
+          target_rms=target_rms,
+          cross_fade_duration=cross_fade_duration,
+          nfe_step=nfe_step,
+          cfg_strength=cfg_strength,
+          sway_sampling_coef=sway_sampling_coef,
+          speed=speed,
+          fix_duration=fix_duration,
+          device=device,
+        )
 
-      sf.write(outpath, wav, sr)
+        filename = f"{utterance_id}.wav"
+        outpath = os.path.join(OUT_DIR, filename)
+
+        # LINE_TEMPLATE = {0:SPK_ID}|{1:FILE_NAME}|{2:FILE_PATH}|{3:DURATION}|{4:TOOL}|{5:LANG}|{6:GENDER}|{7:TYPE}|{8:ORIGIN}|{9:AUGMENTATION}
+        metadata.write(f"{speaker_id}|{filename}|{outpath}|{len(wav)/sr:.2f}|f5tts|{args.language}|unknown|spoof|naboso|none\n")
+
+        sf.write(outpath, wav, sr)

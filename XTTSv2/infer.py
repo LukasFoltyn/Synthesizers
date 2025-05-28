@@ -64,27 +64,33 @@ if __name__ == "__main__":
   model = load_model(args.language)
 
   # generate the utterances
-  for speaker_id, sentences in synth.items():
-    for utterance_id, text in sentences:
-      
-      speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
+  with open(os.path.join(OUT_DIR,"metadata.txt"), "w") as metadata:
+    for speaker_id, sentences in synth.items():
+      for utterance_id, text in sentences:
 
-      gpt_cond_latent, speaker_embedding = model.get_conditioning_latents(
-        audio_path=speaker_refs, gpt_cond_len=model.config.gpt_cond_len, max_ref_length=model.config.max_ref_len, sound_norm_refs=model.config.sound_norm_refs)
-    
-      out = model.inference(
-            text=text,
-            language=language,
-            gpt_cond_latent=gpt_cond_latent,
-            speaker_embedding=speaker_embedding,
-            temperature=model.config.temperature,
-            length_penalty=model.config.length_penalty,
-            repetition_penalty=model.config.repetition_penalty,
-            top_k=model.config.top_k,
-            top_p=model.config.top_p,
-        )
-    
-      wav = torch.tensor(out["wav"]).unsqueeze(0)
-      outpath = os.path.join(OUT_DIR, f"{utterance_id}.wav")
+        speaker_refs =  [os.path.join(IN_DIR, ref) for ref in references[speaker_id]]
 
-      torchaudio.save(outpath, wav, model.config.audio.output_sample_rate)
+        gpt_cond_latent, speaker_embedding = model.get_conditioning_latents(
+          audio_path=speaker_refs, gpt_cond_len=model.config.gpt_cond_len, max_ref_length=model.config.max_ref_len, sound_norm_refs=model.config.sound_norm_refs)
+
+        out = model.inference(
+              text=text,
+              language=language,
+              gpt_cond_latent=gpt_cond_latent,
+              speaker_embedding=speaker_embedding,
+              temperature=model.config.temperature,
+              length_penalty=model.config.length_penalty,
+              repetition_penalty=model.config.repetition_penalty,
+              top_k=model.config.top_k,
+              top_p=model.config.top_p,
+          )
+
+        wav = torch.tensor(out["wav"]).unsqueeze(0)
+
+        filename = f"{utterance_id}.wav"
+        outpath = os.path.join(OUT_DIR, filename)
+
+        # LINE_TEMPLATE = {0:SPK_ID}|{1:FILE_NAME}|{2:FILE_PATH}|{3:DURATION}|{4:TOOL}|{5:LANG}|{6:GENDER}|{7:TYPE}|{8:ORIGIN}|{9:AUGMENTATION}
+        metadata.write(f"{speaker_id}|{filename}|{outpath}|{wav.shape[1]/model.config.audio.output_sample_rate:.2f}|xttsv2|{args.language}|unknown|spoof|naboso|none\n")
+
+        torchaudio.save(outpath, wav, model.config.audio.output_sample_rate)
