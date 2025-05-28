@@ -68,6 +68,11 @@ if __name__ == "__main__":
       .
       """
   )
+  parser.add_argument(
+    "--use-cuda",
+    action='store_true',
+    help="Use NVIDIA available GPU for synthesis (the compatibility with docker must be checked). If not set, CPU will be used.",
+  )
 
   args = parser.parse_args()
 
@@ -85,8 +90,8 @@ if __name__ == "__main__":
         "-v", f"{args.output_dir}:{OUT_DIR}",
         "-v", f"{args.input_dir}:{IN_DIR}", 
         "-v", f"{args.reference_utterances}:{REF_FILE}", 
-        "-v", f"{args.synthesis_transcripts}:{SYNTHESIS_FILE}", 
-        "--gpus", "all", 
+        "-v", f"{args.synthesis_transcripts}:{SYNTHESIS_FILE}"
+        ] + ["--gpus", "all"] if args.use_cuda else [] + [ 
         args.model,
         "python", "infer.py",
         "--language", args.language,
