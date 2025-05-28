@@ -23,7 +23,7 @@ from f5_tts.infer.utils_infer import (
   preprocess_ref_audio_text,
 )
 
-from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE, METADATA_FILE
 
 if __name__ == "__main__":
   parser = argparse.ArgumentParser(
@@ -80,7 +80,7 @@ if __name__ == "__main__":
     synth[row['speaker_id']].append((row['utterance_id'], row['text']))
   
   # generate the utterances
-  with open(os.path.join(OUT_DIR,"metadata.txt"), "w") as metadata:
+  with open(os.path.join(OUT_DIR, METADATA_FILE), "w") as metadata:
     for speaker_id, sentences in synth.items():
       for utterance_id, text in sentences:
 

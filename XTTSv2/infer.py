@@ -7,7 +7,7 @@ import argparse
 from collections import defaultdict
 from TTS.tts.configs.xtts_config import XttsConfig
 from TTS.tts.models.xtts import Xtts
-from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE
+from settings import IN_DIR, OUT_DIR, REF_FILE, SYNTHESIS_FILE, METADATA_FILE
 
 def load_model(language):
   print("Loading model...")
@@ -64,7 +64,7 @@ if __name__ == "__main__":
   model = load_model(args.language)
 
   # generate the utterances
-  with open(os.path.join(OUT_DIR,"metadata.txt"), "w") as metadata:
+  with open(os.path.join(OUT_DIR, METADATA_FILE), "w") as metadata:
     for speaker_id, sentences in synth.items():
       for utterance_id, text in sentences:
 

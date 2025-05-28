@@ -6,6 +6,7 @@ numpy<=1.26.4
 pydub
 pypinyin
 safetensors
+pandas
 soundfile
 torchdiffeq
 tqdm>=4.65.0

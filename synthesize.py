@@ -95,6 +95,6 @@ if __name__ == "__main__":
       print(f"Error during synthesis. For more details check {stderr_log} or {stdout_log}.")  
 
   time_end = time.time()
-  hours_duration = time_end - time_start / 3600
+  hours_duration = (time_end - time_start) / 3600
 
   print(f"Synthesis completed in {hours_duration:.2f} hours.")
